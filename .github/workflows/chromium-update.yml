@@ -1,0 +1,92 @@
+# Every 6 hours: is there a newer stable Chromium? If so, bump chromium_version.txt on a branch,
+# check the patches against it, open a pull request and start the build on the build machine.
+# If a patch no longer applies, open an issue instead.
+name: chromium-update
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: chromium-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look for a newer stable Chromium
+        id: check
+        run: python3 scripts/check_update.py --write
+
+      - name: Skip if a branch for it already exists
+        id: branch
+        if: steps.check.outputs.newer == 'true'
+        run: |
+          branch="chromium/${{ steps.check.outputs.latest }}"
+          echo "name=$branch" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the patches against the new version
+        id: validate
+        if: steps.check.outputs.newer == 'true' && steps.branch.outputs.exists == 'false'
+        continue-on-error: true
+        run: python3 scripts/validate_patches.py 2>&1 | tee validate.log
+
+      - name: Open a pull request and start the build
+        if: steps.validate.outcome == 'success'
+        run: |
+          new="${{ steps.check.outputs.latest }}"
+          old="${{ steps.check.outputs.current }}"
+          branch="${{ steps.branch.outputs.name }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Update Chromium to $new"
+          git push origin "$branch"
+          note=""
+          if [ "${{ steps.check.outputs.milestone_changed }}" = true ]; then
+            note=$'\n\n**New milestone.** Check the release notes for removed flags and changed APIs before merging.'
+          fi
+          gh pr create --base main --head "$branch" \
+            --title "Update Chromium to $new" \
+            --body "Chromium $old → $new ([release notes](https://chromereleases.googleblog.com/)).
+
+          All patches apply to $new. The build machine builds this branch and runs the smoke test; merge when it passes.$note"
+          # Pull requests opened with the workflow token do not start other workflows; start them here.
+          gh workflow run check.yml --ref "$branch"
+          gh workflow run build-linux.yml --ref "$branch"
+
+      - name: Open an issue when a patch broke
+        if: steps.validate.outcome == 'failure'
+        run: |
+          new="${{ steps.check.outputs.latest }}"
+          title="Patches do not apply to Chromium $new"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "issue already open"; exit 0
+          fi
+          {
+            echo "The scheduled update found Chromium $new, but a patch no longer applies."
+            echo
+            echo '```'
+            tail -40 validate.log
+            echo '```'
+            echo
+            echo "Fix: refresh the failing patch against $new, then run \`just validate $new\`."
+          } > body.md
+          gh issue create --title "$title" --body-file body.md

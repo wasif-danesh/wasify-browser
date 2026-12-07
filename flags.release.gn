@@ -1,0 +1,3 @@
+# Added for release builds: optimised like Chrome, without Google's PGO profiles.
+is_official_build = true
+chrome_pgo_phase = 0

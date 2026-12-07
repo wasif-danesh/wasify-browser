@@ -1,0 +1,23 @@
+# GN build arguments for every Wasify Browser build (Linux x64).
+# scripts/build.sh writes this file, plus flags.release.gn for release builds, to out/<dir>/args.gn.
+
+is_debug = false
+is_component_build = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+treat_warnings_as_errors = false
+
+# Media formats most sites need.
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+
+# No Google API keys: Google sign-in and sync stay off.
+use_official_google_api_keys = false
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+
+# No field trials pushed from the testing config.
+disable_fieldtrial_testing_config = true
+enable_hangout_services_extension = false

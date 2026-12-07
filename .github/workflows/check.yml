@@ -1,0 +1,32 @@
+# Checks that need no Chromium checkout. Runs on GitHub's own runners.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scripts compile and shell scripts pass shellcheck
+        run: |
+          python3 -m py_compile scripts/*.py
+          shellcheck scripts/*.sh builder/*.sh
+      - name: Patches apply to the pinned Chromium
+        run: python3 scripts/validate_patches.py
+      - name: Engine tests
+        run: cargo test --manifest-path engine/Cargo.toml
+      - name: Engine blocks real ads with the real lists
+        run: |
+          python3 scripts/fetch_lists.py
+          B=engine/target/release/wasify-adblock
+          $B check --engine build/adblock/engine.dat https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js https://example.org/ script | grep -q '^block'
+          $B check --engine build/adblock/engine.dat https://example.org/app.js https://example.org/ script | grep -q '^allow'

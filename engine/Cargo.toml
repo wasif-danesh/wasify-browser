@@ -1,0 +1,18 @@
+[package]
+name = "wasify_adblock"
+version = "0.1.0"
+edition = "2021"
+license = "BSD-3-Clause"
+description = "Wasify Browser's ad blocking engine: a thin layer over Brave's adblock-rust."
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "wasify-adblock"
+path = "src/main.rs"
+
+[dependencies]
+adblock = "=0.13.6"
+

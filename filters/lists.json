@@ -1,0 +1,15 @@
+{
+  "comment": "Filter lists blocked by default. Fetched at build time by scripts/fetch_lists.py and compiled into one engine by `wasify-adblock compile`.",
+  "lists": [
+    {
+      "name": "EasyList",
+      "url": "https://easylist.to/easylist/easylist.txt",
+      "min_bytes": 500000
+    },
+    {
+      "name": "EasyPrivacy",
+      "url": "https://easylist.to/easylist/easyprivacy.txt",
+      "min_bytes": 300000
+    }
+  ]
+}

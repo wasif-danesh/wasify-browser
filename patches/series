@@ -1,0 +1,4 @@
+# Patches, applied in this order with patch -p1 -F0 (no fuzz).
+# One path per line, relative to patches/. Lines starting with # are ignored.
+
+wasify/branding/product-name.patch

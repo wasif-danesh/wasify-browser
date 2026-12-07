@@ -1,0 +1,61 @@
+# Build Wasify Browser for Linux x64 on the build machine (a self-hosted runner, label
+# chromium-builder). Branches build and smoke-test; main also packages and makes a release.
+name: build-linux
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  # One Chromium build at a time on the build machine.
+  group: chromium-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Never run code from forks on the self-hosted machine.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, chromium-builder]
+    timeout-minutes: 1440
+    env:
+      CHROMIUM_DIR: ${{ vars.CHROMIUM_DIR || '/srv/chromium' }}
+      KIND: ${{ github.ref == 'refs/heads/main' && 'release' || 'dev' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Chromium source at the pinned version
+        run: scripts/fetch.sh
+
+      - name: Overlay and patches
+        run: python3 scripts/prepare.py --src "$CHROMIUM_DIR/src"
+
+      - name: Engine tests
+        run: cargo test --manifest-path engine/Cargo.toml
+
+      - name: Build
+        run: scripts/build.sh "$KIND"
+
+      - name: Smoke test
+        run: scripts/smoke_test.sh "$KIND"
+
+      - name: Package
+        if: github.ref == 'refs/heads/main'
+        run: scripts/package.sh "$KIND"
+
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tr -d '[:space:]' < chromium_version.txt)"
+          tag="v$version-${{ github.run_number }}"
+          gh release create "$tag" build/wasify-browser-*.tar.xz build/wasify-browser-*.tar.xz.sha256 \
+            --title "Wasify Browser $version (build ${{ github.run_number }})" \
+            --notes "Chromium $version. Commit ${{ github.sha }}."
