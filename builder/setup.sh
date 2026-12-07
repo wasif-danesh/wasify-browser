@@ -9,6 +9,7 @@ RUNNER_VERSION="2.338.2"
 REPO_URL="https://github.com/wasif-danesh/wasify-browser"
 CHROMIUM_DIR="${CHROMIUM_DIR:-/srv/chromium}"
 
+# shellcheck source=/dev/null
 . /etc/os-release
 if [ "${ID:-}" != ubuntu ] || [ "${VERSION_ID:-}" != "24.04" ]; then
   echo "warning: tested on Ubuntu 24.04; this is $PRETTY_NAME" >&2
