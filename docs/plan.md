@@ -14,6 +14,7 @@ ships in Wasify OS, and gains AI features over time.
 | 2026-12-07 | First Chromium: 158.0.8127.107 (stable on Linux on 2026-12-07). |
 | 2026-12-07 | Ads blocked by default with adblock-rust (crate `adblock` 0.13.6), EasyList + EasyPrivacy. |
 | 2026-12-07 | Linux x64 first. Built on the owner's Intel Mac in a UTM VM, or on the Kali laptop if the VM is a problem (owner). |
+| 2026-12-08 | VM: Multipass first, UTM when a desktop or another drive is wanted (owner). |
 | 2026-12-08 | Build OS: Ubuntu 26.04 LTS server (owner). Chromium 158's install-build-deps supports it; support to 2031. |
 | 2026-12-08 | Intel Mac: 8 cores, 32 GB RAM, enough disk (owner). VM: all hardware threads but 2, 24 GB RAM, 16 GB swap, 300 GB disk. |
 
@@ -27,7 +28,7 @@ Defaults taken until the owner says otherwise (2026-12-07):
 | Stage | What | State |
 |---|---|---|
 | B0 | Repo, patch tools, patch check, update checker, CI, engine crate with tests | Built 2026-12-07 |
-| B1 | Build machine (UTM VM or Kali), runner, first build with branding only, smoke test | Next |
+| B1 | Build machine (Multipass or UTM VM, or Kali), runner, first build with branding only, smoke test | Next |
 | B2 | adblock-rust in the build: vendored crates, `cxx` bridge, adblock service, request hook, bundled lists, on by default | |
 | B3 | Filter list updates while running (download, hash check, swap engine), cosmetic filtering, per-site off switch | |
 | B4 | Release: `.tar.xz` and `.rpm` on GitHub Releases on merge; Wasify OS desktop image installs it | |

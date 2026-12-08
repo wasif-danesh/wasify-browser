@@ -8,7 +8,7 @@ Repo: https://github.com/wasif-danesh/wasify-browser (public). Push
 over SSH.
 
 **Status (2026-12-07):** stage B0 built: patch tools, patch check, update checker, CI, engine
-crate. Chromium not built yet; B1 (build machine: UTM VM on the Intel Mac, or the Kali laptop)
+crate. Chromium not built yet; B1 (build machine: Multipass VM on the Intel Mac, UTM, or the Kali laptop)
 is next. Plan and stages: `docs/plan.md`. Update this file when commands, layout or conventions
 change.
 

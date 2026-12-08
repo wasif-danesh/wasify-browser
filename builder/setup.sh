@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up a build machine for Wasify Browser: Ubuntu 26.04 x64 (a UTM VM on the Intel Mac, or a
+# Set up a build machine for Wasify Browser: Ubuntu 26.04 x64 (a Multipass or UTM VM on the Intel Mac, or a
 # container on the Kali laptop). Run as the build user, with sudo. See docs/build-machine.md.
 #   builder/setup.sh                                 # packages, Rust, /srv/chromium
 #   RUNNER_TOKEN=... builder/setup.sh --runner       # also install the GitHub Actions runner
