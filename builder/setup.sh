@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up a build machine for Wasify Browser: Ubuntu 24.04 x64 (a UTM VM on the Intel Mac, or a
+# Set up a build machine for Wasify Browser: Ubuntu 26.04 x64 (a UTM VM on the Intel Mac, or a
 # container on the Kali laptop). Run as the build user, with sudo. See docs/build-machine.md.
 #   builder/setup.sh                                 # packages, Rust, /srv/chromium
 #   RUNNER_TOKEN=... builder/setup.sh --runner       # also install the GitHub Actions runner
@@ -11,8 +11,8 @@ CHROMIUM_DIR="${CHROMIUM_DIR:-/srv/chromium}"
 
 # shellcheck source=/dev/null
 . /etc/os-release
-if [ "${ID:-}" != ubuntu ] || [ "${VERSION_ID:-}" != "24.04" ]; then
-  echo "warning: tested on Ubuntu 24.04; this is $PRETTY_NAME" >&2
+if [ "${ID:-}" != ubuntu ] || [ "${VERSION_ID:-}" != "26.04" ]; then
+  echo "warning: tested on Ubuntu 26.04; this is $PRETTY_NAME" >&2
 fi
 if [ "$(uname -m)" != x86_64 ]; then
   echo "error: Chromium for Linux x64 must be built on an x86_64 machine" >&2
@@ -39,6 +39,8 @@ echo "cores: $cores, memory: ${mem_gb} GB, free disk at $CHROMIUM_DIR: ${disk_gb
 
 if [ "${1:-}" = "--runner" ]; then
   : "${RUNNER_TOKEN:?set RUNNER_TOKEN to a registration token (see docs/build-machine.md)}"
+  # The runner is a .NET app and needs ICU; libicu-dev pulls the release's own libicu version.
+  sudo apt-get install -y libicu-dev
   mkdir -p "$HOME/actions-runner" && cd "$HOME/actions-runner"
   if [ ! -f config.sh ]; then
     curl -fsSLo runner.tar.gz \

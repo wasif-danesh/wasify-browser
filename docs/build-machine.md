@@ -10,9 +10,11 @@ is also the self-hosted GitHub Actions runner that builds every update.
 | CPU | 8 cores | 16+ cores |
 | Memory | 16 GB (+ 16 GB swap) | 32 GB+ |
 | Disk | 250 GB free, SSD | 400 GB |
-| OS | Ubuntu 24.04 LTS x64 | |
+| OS | Ubuntu 26.04 LTS x64 | |
 
 Rough times for a first full build: 8 cores about 8–12 hours, 16 cores about 3–5 hours.
+The owner's Intel Mac (8 cores, 16 threads, 24 GB for the VM): expect about 6–10 hours for the
+first dev build inside the VM.
 Later builds after a small security update reuse most of the output and are much quicker.
 A release build (`is_official_build`) links with ThinLTO and needs the most memory.
 
@@ -21,9 +23,11 @@ A release build (`is_official_build`) links with ThinLTO and needs the most memo
 On an Intel Mac, UTM runs an x86_64 VM with hardware virtualisation (choose **Virtualize**, not
 Emulate). Emulating x86 on Apple silicon would be far too slow, so this must be the Intel Mac.
 
-1. Download the Ubuntu 24.04 LTS **server** ISO (amd64).
+1. Download the Ubuntu 26.04 LTS **server** ISO (amd64).
 2. UTM → Create → Virtualize → Linux → the ISO.
-   - CPU cores: all but 2 of the Mac's cores. Memory: all but 4–6 GB of the Mac's memory.
+   - CPU cores: all hardware threads but 2. An 8-core Intel Mac with Hyper-Threading has 16
+     threads, so give the VM 14; check with `sysctl -n hw.logicalcpu` on the Mac.
+   - Memory: all but 6–8 GB of the Mac's memory (24 GB on the owner's 32 GB Mac).
    - Disk: 300 GB (the file grows as it fills; the Mac needs that much free disk).
    - Network: Shared.
 3. Install Ubuntu with OpenSSH server. Add 16 GB swap if memory is under 32 GB:
@@ -43,12 +47,12 @@ Emulate). Emulating x86 on Apple silicon would be far too slow, so this must be 
 ## Option B: the Kali laptop
 
 Kali is Debian-based, but Chromium's `install-build-deps.sh` supports only Ubuntu and Debian
-stable. Build inside an Ubuntu 24.04 container so Kali itself stays untouched:
+stable. Build inside an Ubuntu 26.04 container so Kali itself stays untouched:
 
 ```bash
 sudo apt install podman
 mkdir -p ~/chromium-build
-podman run -it --name wasify-builder -v ~/chromium-build:/srv/chromium:Z ubuntu:24.04 bash
+podman run -it --name wasify-builder -v ~/chromium-build:/srv/chromium:Z ubuntu:26.04 bash
 # inside: apt update && apt install -y sudo git, add a user, then follow Option A step 4
 ```
 

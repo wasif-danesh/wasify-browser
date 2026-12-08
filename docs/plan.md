@@ -14,6 +14,8 @@ ships in Wasify OS, and gains AI features over time.
 | 2026-12-07 | First Chromium: 158.0.8127.107 (stable on Linux on 2026-12-07). |
 | 2026-12-07 | Ads blocked by default with adblock-rust (crate `adblock` 0.13.6), EasyList + EasyPrivacy. |
 | 2026-12-07 | Linux x64 first. Built on the owner's Intel Mac in a UTM VM, or on the Kali laptop if the VM is a problem (owner). |
+| 2026-12-08 | Build OS: Ubuntu 26.04 LTS server (owner). Chromium 158's install-build-deps supports it; support to 2031. |
+| 2026-12-08 | Intel Mac: 8 cores, 32 GB RAM, enough disk (owner). VM: all hardware threads but 2, 24 GB RAM, 16 GB swap, 300 GB disk. |
 
 Defaults taken until the owner says otherwise (2026-12-07):
 
@@ -57,5 +59,6 @@ Defaults taken until the owner says otherwise (2026-12-07):
 
 ## Open questions
 
-1. Intel Mac: how many cores, how much RAM and free disk? (Decides VM size and build time.)
-2. Kali laptop: same question, and is it free to run builds for hours?
+1. Kali laptop: cores, RAM, free disk, and is it free to run builds for hours? (Only needed if the VM is a problem.)
+
+Answered: Intel Mac size (2026-12-08, see Decisions).
